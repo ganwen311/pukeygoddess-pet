@@ -16,7 +16,7 @@ internal sealed class MacMonitor : IMonitor
 /// macOS window scanner built on CGWindowListCopyWindowInfo.
 ///
 /// Coordinates note: Quartz global display space is measured in POINTS with the origin at the
-/// top-left of the primary display — identical to Win32's convention, so all of the original
+/// top-left of the primary display 鈥?identical to Win32's convention, so all of the original
 /// crawling/contour math carries over unchanged. On Retina displays 1 point = 2 pixels; the pet
 /// therefore sizes itself in points on macOS (visually identical, just a different unit).
 /// </summary>
@@ -125,9 +125,29 @@ internal sealed class MacWindowScanner : IDesktopWindowScanner
         };
     }
 
+    private static bool _diagDone;
+
+    private static void Diag(string msg)
+    {
+        if (Environment.GetEnvironmentVariable("FXEPET_DEBUG") != "1") return;
+        try
+        {
+            File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "fxepet_debug.log"),
+                $"[mac] {msg}{Environment.NewLine}");
+        }
+        catch { }
+    }
+
     public List<TrackedWindow> ScanVisibleWindowsOnMonitor(IMonitor monitor, bool foregroundOnly = false)
     {
         var result = new List<TrackedWindow>();
+
+        if (!_diagDone)
+        {
+            _diagDone = true;
+            Diag($"symbols bounds={(long)_kBounds:X} layer={(long)_kLayer:X} alpha={(long)_kAlpha:X} " +
+                 $"pid={(long)_kOwnerPid:X} num={(long)_kNumber:X} onscreen={(long)_kOnScreen:X}");
+        }
         var workArea = monitor.WorkingArea;
         int zOrder = 0;
 
@@ -165,8 +185,17 @@ internal sealed class MacWindowScanner : IDesktopWindowScanner
             MacInterop.CFRelease(array);
         }
 
+        if (!_scanLogged)
+        {
+            _scanLogged = true;
+            Diag($"scan work={workArea} -> {result.Count} windows");
+            foreach (var w in result) Diag($"  win {w.Rect} max={w.IsMaximized}");
+        }
+
         return result;
     }
+
+    private static bool _scanLogged;
 
     /// <summary>macOS has no IsZoomed; a window filling the work area is treated as maximized.</summary>
     private static bool IsMaximizedLike(PixelRect rect, IMonitor monitor)
@@ -236,7 +265,7 @@ internal sealed class MacWindowScanner : IDesktopWindowScanner
         }
     }
 
-    // ── CFDictionary helpers ──────────────────────────────────────────────────
+    // 鈹€鈹€ CFDictionary helpers 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
 
     private static IntPtr Key(string name)
     {
@@ -288,7 +317,7 @@ internal sealed class MacWindowScanner : IDesktopWindowScanner
         return true;
     }
 
-    /// <summary>Owner process display name — handy for debug logging / tracing.</summary>
+    /// <summary>Owner process display name 鈥?handy for debug logging / tracing.</summary>
     public static string GetOwnerName(IntPtr dict, IntPtr key)
     {
         IntPtr cf = MacInterop.CFDictionaryGetValue(dict, key);
