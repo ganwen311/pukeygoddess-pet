@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -96,6 +96,22 @@ public sealed class PetWindow : Window
         _lastTickSec = _clock.Elapsed.TotalSeconds;
         StartTicking();
         DebugLog($"opened: ticking started, hwnd=0x{_platform.GetNativeHandle(this):X} size={Width}x{Height}");
+
+        // One-shot environment dump so a single macOS run produces everything needed for calibration.
+        try
+        {
+            var plat = PlatformFactory.Current;
+            DebugLog($"[env] platform={plat.Name} beatSync={plat.SupportsBeatSync} scaling={RenderScaling:F2} pos={Position}");
+            var scanner = plat.CreateScanner();
+            foreach (var m in scanner.AllMonitors)
+                DebugLog($"[env] monitor {m.DeviceName} bounds={m.Bounds} work={m.WorkingArea} scale={m.Scale:F2}");
+            var primary = scanner.GetPrimaryMonitor();
+            DebugLog($"[env] primary={primary.DeviceName} work={primary.WorkingArea}");
+        }
+        catch (Exception ex)
+        {
+            DebugLog("[env] dump failed: " + ex.Message);
+        }
     }
 
     private void StartTicking()
