@@ -7,3 +7,4 @@ src.zip
 verify_*.png
 fxepet_debug.log
 .DS_Store
+mac-dist/
