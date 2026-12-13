@@ -16,7 +16,7 @@ internal sealed class MacMonitor : IMonitor
 /// macOS window scanner built on CGWindowListCopyWindowInfo.
 ///
 /// Coordinates note: Quartz global display space is measured in POINTS with the origin at the
-/// top-left of the primary display 鈥?identical to Win32's convention, so all of the original
+/// top-left of the primary display 閳?identical to Win32's convention, so all of the original
 /// crawling/contour math carries over unchanged. On Retina displays 1 point = 2 pixels; the pet
 /// therefore sizes itself in points on macOS (visually identical, just a different unit).
 /// </summary>
@@ -85,7 +85,7 @@ internal sealed class MacWindowScanner : IDesktopWindowScanner
                 bool isMain = id == mainId || MacInterop.CGDisplayIsMain(id);
 
                 // Menu bar lives on the primary display; other displays get the full frame.
-                int topInset = isMain ? MenuBarInsetPoints : 0;
+                int topInset = isMain && bounds.Height > 3 * MenuBarInsetPoints ? MenuBarInsetPoints : 0;
                 var work = new PixelRect(bounds.Left, bounds.Top + topInset, bounds.Right, bounds.Bottom);
 
                 nuint pxWide = MacInterop.CGDisplayPixelsWide(id);
@@ -265,7 +265,7 @@ internal sealed class MacWindowScanner : IDesktopWindowScanner
         }
     }
 
-    // 鈹€鈹€ CFDictionary helpers 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+    // 閳光偓閳光偓 CFDictionary helpers 閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓閳光偓
 
     private static IntPtr Key(string name)
     {
@@ -317,7 +317,7 @@ internal sealed class MacWindowScanner : IDesktopWindowScanner
         return true;
     }
 
-    /// <summary>Owner process display name 鈥?handy for debug logging / tracing.</summary>
+    /// <summary>Owner process display name 閳?handy for debug logging / tracing.</summary>
     public static string GetOwnerName(IntPtr dict, IntPtr key)
     {
         IntPtr cf = MacInterop.CFDictionaryGetValue(dict, key);

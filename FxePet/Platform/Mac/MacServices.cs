@@ -43,9 +43,19 @@ internal sealed class MacWindowPlatform : IWindowPlatform
     {
         // Quartz global space and Avalonia's macOS window coordinates are both in POINTS with a
         // top-left origin, so no DPI conversion is required here (unlike Windows).
+        // Defensive: never hand NaN/huge values to AppKit (a bad monitor rect could otherwise
+        // park the window off every screen or wedge the compositor).
+        if (double.IsNaN(width) || double.IsNaN(height)) return;
+
+        const int Limit = 100_000;
+        x = Math.Clamp(x, -Limit, Limit);
+        y = Math.Clamp(y, -Limit, Limit);
+        int w = Math.Clamp(width, 1, 4096);
+        int h = Math.Clamp(height, 1, 4096);
+
         window.Position = new PixelPoint(x, y);
-        window.Width = Math.Max(1, width);
-        window.Height = Math.Max(1, height);
+        window.Width = w;
+        window.Height = h;
     }
 
     public (int X, int Y) GetCursorPosition()
@@ -119,7 +129,7 @@ internal sealed class MacAutostart : IAutostart
         }
         catch
         {
-            // Sandboxed / non-writable LaunchAgents folder — silently ignore, same as the Windows build.
+            // Sandboxed / non-writable LaunchAgents folder 鈥?silently ignore, same as the Windows build.
         }
     }
 }
@@ -143,7 +153,7 @@ internal sealed class MacAudioSessionFilter : IAudioSessionFilter
 
         // macOS offers no cheap per-process peak level here, so approximate with the running flag.
         return running
-            ? new AudioFilterStatus(true, "系统音频输出", 0.05f)
+            ? new AudioFilterStatus(true, "绯荤粺闊抽杈撳嚭", 0.05f)
             : default;
     }
 
@@ -155,14 +165,13 @@ internal sealed class MacAudioSessionFilter : IAudioSessionFilter
 /// <summary>
 /// macOS BPM engine.
 ///
-/// The DSP (FFT + spectral flux + long-window BPM histogram + PLL) is the *same* code as Windows —
-/// <see cref="BeatSyncEngine"/> is constructed with <c>startCapture: false</c> and fed float32 PCM
+/// The DSP (FFT + spectral flux + long-window BPM histogram + PLL) is the *same* code as Windows 鈥?/// <see cref="BeatSyncEngine"/> is constructed with <c>startCapture: false</c> and fed float32 PCM
 /// by <see cref="MacLoopbackCapture"/>. The only platform dependency is the audio source:
 /// it loopbacks the default output device through its input scope, which requires that output
 /// device to be a loopback driver (BlackHole / Loopback / Soundflower / an Aggregate Device).
 ///
 /// With ordinary speakers there are no input streams: capture does not start and the pet keeps
-/// its audio-activity dancing without beat locking (the settings panel shows "未锁定").
+/// its audio-activity dancing without beat locking (the settings panel shows "鏈攣瀹?).
 /// </summary>
 internal sealed class MacBeatEngine : IBeatSyncEngine
 {

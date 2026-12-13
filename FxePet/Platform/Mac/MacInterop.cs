@@ -15,7 +15,7 @@ internal static class MacInterop
     private const string CoreAudio = "/System/Library/Frameworks/CoreAudio.framework/CoreAudio";
     private const string LibSystem = "/usr/lib/libSystem.B.dylib";
 
-    // ── Objective-C runtime ────────────────────────────────────────────────────
+    // 鈹€鈹€ Objective-C runtime 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
     [DllImport(ObjC)] internal static extern IntPtr objc_getClass(string name);
     [DllImport(ObjC)] internal static extern IntPtr sel_registerName(string name);
 
@@ -43,7 +43,7 @@ internal static class MacInterop
     internal static void SetULong(IntPtr window, string selector, ulong value)
         => SendVoidULong(window, sel_registerName(selector), value);
 
-    // ── CoreFoundation ────────────────────────────────────────────────────────
+    // 鈹€鈹€ CoreFoundation 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
     internal const uint Utf8 = 0x08000100;
     internal const int NumberDoubleType = 13;
     internal const int NumberIntType = 9;
@@ -59,7 +59,7 @@ internal static class MacInterop
     [DllImport(CoreFoundation)] internal static extern bool CFNumberGetValue(IntPtr number, int type, out long value);
     [DllImport(CoreFoundation)] internal static extern void CFRelease(IntPtr obj);
 
-    // ── CoreGraphics windows / displays / events ──────────────────────────────
+    // 鈹€鈹€ CoreGraphics windows / displays / events 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
     internal const uint WindowListOnScreenOnly = 1 << 0;
     internal const uint WindowListExcludeDesktopElements = 1 << 4;
 
@@ -99,7 +99,7 @@ internal static class MacInterop
     [DllImport(CoreGraphics)]
     internal static extern nuint CGDisplayPixelsHigh(uint display);
 
-    // ── CoreAudio (HAL) ───────────────────────────────────────────────────────
+    // 鈹€鈹€ CoreAudio (HAL) 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
     internal const uint AudioObjectPropertyScopeGlobal = 0x676C6F62; // 'glob'
 
     internal static uint FourCC(string s)
@@ -122,7 +122,7 @@ internal static class MacInterop
         ref uint dataSize,
         IntPtr outData);
 
-    // ── dlsym helpers for the kCGWindow* CFString constants ───────────────────
+    // 鈹€鈹€ dlsym helpers for the kCGWindow* CFString constants 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
     [DllImport(LibSystem)]
     private static extern IntPtr dlopen(string path, int mode);
 
@@ -148,6 +148,12 @@ internal static class MacInterop
                 if (slot != IntPtr.Zero)
                     addr = Marshal.ReadIntPtr(slot); // dereference the CFStringRef global
             }
+
+            // Fallback: the value of every kCGWindow* CFString global is exactly its symbol name,
+            // so build an equivalent CFString if dlsym/deref failed. Avoids "0 windows" if the
+            // exported data symbol layout ever changes.
+            if (addr == IntPtr.Zero)
+                addr = CFStringCreateWithCString(IntPtr.Zero, name, Utf8);
 
             _symbolCache[name] = addr;
             return addr;
