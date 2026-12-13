@@ -8,10 +8,10 @@ on:
   workflow_dispatch:
 
 jobs:
-  # ── macOS 打包（在 Apple 官方 runner 上编译，无需自己有 Mac）─────────────────
+  # 鈹€鈹€ macOS 鎵撳寘锛堝湪 Apple 瀹樻柟 runner 涓婄紪璇戯紝鏃犻渶鑷繁鏈?Mac锛夆攢鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
   macos:
     name: macOS ${{ matrix.rid }}
-    runs-on: macos-14
+    runs-on: macos-latest
     strategy:
       fail-fast: false
       matrix:
@@ -42,7 +42,7 @@ jobs:
           APP="dist/pukeygoddess-pet.app"
           mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
           cp -R publish/* "$APP/Contents/MacOS/"
-          # 应用图标（ICO 在 macOS 上不生效，这里只复制 PNG 备用；如需 icns 可自行转换）
+          # 搴旂敤鍥炬爣锛圛CO 鍦?macOS 涓婁笉鐢熸晥锛岃繖閲屽彧澶嶅埗 PNG 澶囩敤锛涘闇€ icns 鍙嚜琛岃浆鎹級
           cp FxePet/Assets/frame_0.png "$APP/Contents/Resources/" || true
 
           cat > "$APP/Contents/Info.plist" <<'PLIST'
@@ -58,7 +58,7 @@ jobs:
               <key>CFBundlePackageType</key>       <string>APPL</string>
               <key>CFBundleExecutable</key>        <string>FxePet</string>
               <key>NSHighResolutionCapable</key>   <true/>
-              <!-- 托盘/菜单栏常驻程序，不在 Dock 里显示图标 -->
+              <!-- 鎵樼洏/鑿滃崟鏍忓父椹荤▼搴忥紝涓嶅湪 Dock 閲屾樉绀哄浘鏍?-->
               <key>LSUIElement</key>               <true/>
               <key>LSMinimumSystemVersion</key>    <string>11.0</string>
           </dict>
@@ -66,8 +66,7 @@ jobs:
           PLIST
 
           chmod +x "$APP/Contents/MacOS/FxePet"
-          # 临时签名（ad-hoc）。分发给别人时对方需要在“系统设置 → 隐私与安全性”里放行一次。
-          codesign --force --deep --sign - "$APP" || true
+          # 涓存椂绛惧悕锛坅d-hoc锛夈€傚垎鍙戠粰鍒汉鏃跺鏂归渶瑕佸湪鈥滅郴缁熻缃?鈫?闅愮涓庡畨鍏ㄦ€р€濋噷鏀捐涓€娆°€?          codesign --force --deep --sign - "$APP" || true
           /usr/libexec/PlistBuddy -c "Print" "$APP/Contents/Info.plist" > /dev/null
 
       - name: Package DMG
@@ -85,7 +84,7 @@ jobs:
           path: dist/pukeygoddess-pet-${{ matrix.rid }}.dmg
           if-no-files-found: error
 
-  # ── Windows 回归构建（保证移植没有破坏原有平台）────────────────────────────
+  # 鈹€鈹€ Windows 鍥炲綊鏋勫缓锛堜繚璇佺Щ妞嶆病鏈夌牬鍧忓師鏈夊钩鍙帮級鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
   windows:
     name: Windows x64
     runs-on: windows-latest
