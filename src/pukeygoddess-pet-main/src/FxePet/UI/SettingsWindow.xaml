@@ -1,0 +1,461 @@
+<Window x:Class="FxePet.UI.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="pukeygoddess-pet - 设置"
+        Width="416"
+        MaxHeight="820"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="#191920"
+        Foreground="#F2F2F5"
+        FontFamily="Microsoft YaHei UI, Segoe UI">
+    <Window.Resources>
+        <!-- Modern Rounded Pink CheckBox -->
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#E6E6EE" />
+            <Setter Property="Margin" Value="0,4.5,0,4.5" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent">
+                            <Border x:Name="Box"
+                                    Width="16" Height="16"
+                                    CornerRadius="4"
+                                    Background="#1C1C24"
+                                    BorderBrush="#4A4A5E"
+                                    BorderThickness="1.2"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,8,0">
+                                <Path x:Name="CheckMark"
+                                      Data="M 3,8.2 L 6.3,11.4 L 12.6,4.6"
+                                      Stroke="#FFFFFF"
+                                      StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Visibility="Collapsed" />
+                            </Border>
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="#D96B8C" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="#F08AA9" />
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="#F7A8BE" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Slim Modern Pink Slider (click-to-jump + smooth circular thumb) -->
+        <Style TargetType="Slider">
+            <Setter Property="IsMoveToPointEnabled" Value="True" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid VerticalAlignment="Center" Background="Transparent">
+                            <Border Height="4" CornerRadius="2" Background="#343444" VerticalAlignment="Center" Margin="6,0" />
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="4" CornerRadius="2" Background="#D96B8C" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="14" Background="Transparent" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="14" Height="14" Focusable="False">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Ellipse x:Name="Dot" Width="14" Height="14"
+                                                         Fill="#F7A8BE" Stroke="#191920" StrokeThickness="1.5" />
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Dot" Property="Fill" Value="#FFC2D4" />
+                                                        <Setter TargetName="Dot" Property="Width" Value="15" />
+                                                        <Setter TargetName="Dot" Property="Height" Value="15" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="Dot" Property="Fill" Value="#FFFFFF" />
+                                                        <Setter TargetName="Dot" Property="Stroke" Value="#D96B8C" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.38" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Ultra-Thin Overlay-Style Dark ScrollBar -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="7" />
+            <Setter Property="MinWidth" Value="7" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Margin" Value="0,4,3,4" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="Bar" CornerRadius="3.5" Background="#46465A" MinHeight="28" />
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bar" Property="Background" Value="#D96B8C" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="Bar" Property="Background" Value="#F7A8BE" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="TextBlock" x:Key="LabelStyle">
+            <Setter Property="Foreground" Value="#CFCFD8" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style TargetType="TextBlock" x:Key="SectionTitleStyle">
+            <Setter Property="Foreground" Value="#F7A8BE" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="2,0,0,5" />
+        </Style>
+        <Style TargetType="Border" x:Key="CardStyle">
+            <Setter Property="Background" Value="#23232C" />
+            <Setter Property="BorderBrush" Value="#30303E" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="14,11" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+        <Style TargetType="RadioButton" x:Key="SegmentOptionStyle">
+            <Setter Property="Foreground" Value="#CFCFD8" />
+            <Setter Property="Background" Value="#1B1B23" />
+            <Setter Property="BorderBrush" Value="#363646" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="10,5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#D96B8C" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#F08AA9" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True" />
+                                    <Condition Property="IsChecked" Value="False" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Bd" Property="Background" Value="#2C2C38" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#5A4250" />
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ToolTip">
+            <Setter Property="Background" Value="#1D1D26" />
+            <Setter Property="Foreground" Value="#EAEAF0" />
+            <Setter Property="BorderBrush" Value="#4E3A46" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MaxWidth" Value="310" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#2E2E3A" />
+            <Setter Property="Foreground" Value="#F2F2F5" />
+            <Setter Property="BorderBrush" Value="#444456" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="13,6" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.88" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#F7A8BE" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.74" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Border Padding="16,14,16,16">
+            <StackPanel>
+                <TextBlock Text="pukeygoddess-pet 设置" FontSize="17" FontWeight="SemiBold" Foreground="#F7A8BE" Margin="2,0,0,10" />
+
+                <!-- Section 1: Appearance & Crawling -->
+                <TextBlock Text="外观与爬行" Style="{StaticResource SectionTitleStyle}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <!-- Height Slider -->
+                        <Grid Margin="0,0,0,2">
+                            <TextBlock Text="角色高度" Style="{StaticResource LabelStyle}" HorizontalAlignment="Left" />
+                            <TextBlock x:Name="HeightValueText" Text="72 px" Style="{StaticResource LabelStyle}" HorizontalAlignment="Right" Foreground="#F7A8BE" />
+                        </Grid>
+                        <Slider x:Name="HeightSlider" Minimum="28" Maximum="260"
+                                ValueChanged="OnHeightChanged" Margin="0,0,0,7" />
+
+                        <!-- Crawl Bottom Crop Slider -->
+                        <Grid Margin="0,0,0,2">
+                            <TextBlock Text="底部裁切" Style="{StaticResource LabelStyle}" HorizontalAlignment="Left" />
+                            <TextBlock x:Name="CropValueText" Text="0%" Style="{StaticResource LabelStyle}" HorizontalAlignment="Right" Foreground="#F7A8BE" />
+                        </Grid>
+                        <Slider x:Name="CropSlider" Minimum="0" Maximum="60"
+                                ValueChanged="OnCropChanged" Margin="0,0,0,7" />
+
+                        <!-- Speed Slider + Random Speed Toggle -->
+                        <Grid Margin="0,0,0,2">
+                            <TextBlock Text="爬行速度" Style="{StaticResource LabelStyle}" HorizontalAlignment="Left" />
+                            <TextBlock x:Name="SpeedValueText" Text="135 px/s" Style="{StaticResource LabelStyle}" HorizontalAlignment="Right" Foreground="#F7A8BE" />
+                        </Grid>
+                        <Slider x:Name="SpeedSlider" Minimum="20" Maximum="600"
+                                ValueChanged="OnSpeedChanged" Margin="0,0,0,3" />
+                        <CheckBox x:Name="RandomSpeedCheck" Content="随机爬行速度" Margin="0,0,0,8" Click="OnOptionToggled" />
+
+                        <!-- Crawl Motion Style -->
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="爬行动作" Style="{StaticResource LabelStyle}" Margin="0,0,12,0" />
+                            <RadioButton x:Name="CrawlNormalRadio" Grid.Column="1" GroupName="CrawlStyle"
+                                         Content="正常爬行" Style="{StaticResource SegmentOptionStyle}" Margin="0,0,4,0"
+                                         Click="OnCrawlModeChanged" />
+                            <RadioButton x:Name="CrawlWriggleRadio" Grid.Column="2" GroupName="CrawlStyle"
+                                         Content="！？区区？！" Style="{StaticResource SegmentOptionStyle}" Margin="4,0,0,0"
+                                         Click="OnCrawlModeChanged" />
+                        </Grid>
+
+                        <!-- Wriggle Amplitude & Frequency Sliders -->
+                        <StackPanel x:Name="WriggleAmpPanel" Margin="0,0,0,8">
+                            <Grid Margin="0,0,0,2">
+                                <TextBlock Text="蠕动幅度" Style="{StaticResource LabelStyle}" HorizontalAlignment="Left" />
+                                <TextBlock x:Name="WriggleAmpValueText" Text="50%" Style="{StaticResource LabelStyle}" HorizontalAlignment="Right" Foreground="#F7A8BE" />
+                            </Grid>
+                            <Slider x:Name="WriggleAmpSlider" Minimum="10" Maximum="100"
+                                    ValueChanged="OnWriggleAmpChanged" Margin="0,0,0,7" />
+
+                            <Grid Margin="0,0,0,2">
+                                <TextBlock Text="蠕动频率" Style="{StaticResource LabelStyle}" HorizontalAlignment="Left" />
+                                <TextBlock x:Name="WriggleFreqValueText" Text="2.0 次/秒" Style="{StaticResource LabelStyle}" HorizontalAlignment="Right" Foreground="#F7A8BE" />
+                            </Grid>
+                            <Slider x:Name="WriggleFreqSlider" Minimum="0.5" Maximum="5.0"
+                                    ValueChanged="OnWriggleFreqChanged" />
+                        </StackPanel>
+
+                        <!-- Crawl Boundary Mode -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="爬行范围" Style="{StaticResource LabelStyle}" Margin="0,0,12,0" />
+                            <RadioButton x:Name="BoundaryAllRadio" Grid.Column="1" GroupName="BoundaryMode"
+                                         Content="多窗口最外圈" Style="{StaticResource SegmentOptionStyle}" Margin="0,0,4,0"
+                                         Click="OnCrawlModeChanged" />
+                            <RadioButton x:Name="BoundaryFocusRadio" Grid.Column="2" GroupName="BoundaryMode"
+                                         Content="焦点窗口与屏幕边" Style="{StaticResource SegmentOptionStyle}" Margin="4,0,0,0"
+                                         Click="OnCrawlModeChanged" />
+                        </Grid>
+
+                        <CheckBox x:Name="CornerTuckCheck" Content="转角优化" Margin="0,8,0,0" Click="OnOptionToggled" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Section 2: Interactions & Music -->
+                <TextBlock Text="互动与音乐事件" Style="{StaticResource SectionTitleStyle}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <!-- Drink Counter -->
+                        <Border Background="#1B1B23" CornerRadius="6" Padding="10,6" Margin="0,0,0,6">
+                            <DockPanel LastChildFill="False">
+                                <TextBlock x:Name="DrinkCountText" Text="今日已共饮：0 杯（当前 1 阶段）" Style="{StaticResource LabelStyle}" DockPanel.Dock="Left" />
+                                <Button Content="重置杯数" Padding="8,2" FontSize="11.5" DockPanel.Dock="Right" Click="OnResetDrinksClick" />
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Live BPM Readout -->
+                        <Border Background="#1B1B23" CornerRadius="6" Padding="10,6" Margin="0,0,0,8">
+                            <DockPanel LastChildFill="False">
+                                <TextBlock Text="实时节拍检测" Style="{StaticResource LabelStyle}" DockPanel.Dock="Left" />
+                                <TextBlock x:Name="LiveBpmText" Text="等待音乐播放..." Style="{StaticResource LabelStyle}" Foreground="#F7A8BE" DockPanel.Dock="Right" />
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Thirsty Interval Slider -->
+                        <Grid Margin="0,0,0,2">
+                            <TextBlock Text="想喝酒触发间隔" Style="{StaticResource LabelStyle}" HorizontalAlignment="Left" />
+                            <TextBlock x:Name="ThirstyIntervalText" Text="3 ~ 5.4 分钟" Style="{StaticResource LabelStyle}" HorizontalAlignment="Right" Foreground="#F7A8BE" />
+                        </Grid>
+                        <Slider x:Name="ThirstySlider" Minimum="1" Maximum="15"
+                                ValueChanged="OnThirstyIntervalChanged" Margin="0,0,0,6" />
+
+                        <CheckBox x:Name="MusicDanceCheck" Content="音乐律动" Click="OnOptionToggled" />
+                        <CheckBox x:Name="BpmSyncCheck" Content="音乐律动同步 BPM 踩点（实验性）" Click="OnOptionToggled" />
+
+                        <!-- Audio Source Filter Mode -->
+                        <Grid Margin="0,4,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="音频监听" Style="{StaticResource LabelStyle}" Margin="0,0,12,0" />
+                            <RadioButton x:Name="AudioAllRadio" Grid.Column="1" GroupName="AudioFilterMode"
+                                         Content="全部程序" Style="{StaticResource SegmentOptionStyle}" Margin="0,0,4,0"
+                                         Click="OnAudioFilterModeChanged" />
+                            <RadioButton x:Name="AudioWhitelistRadio" Grid.Column="2" GroupName="AudioFilterMode"
+                                         Content="进程白名单" Style="{StaticResource SegmentOptionStyle}" Margin="4,0,0,0"
+                                         Click="OnAudioFilterModeChanged" />
+                        </Grid>
+
+                        <!-- Per-Process Whitelist Picker -->
+                        <Border x:Name="AudioWhitelistPanel" Background="#1B1B23" BorderBrush="#30303E" BorderThickness="1"
+                                CornerRadius="6" Padding="10,8" Margin="0,0,0,8">
+                            <StackPanel>
+                                <ScrollViewer MaxHeight="115" VerticalScrollBarVisibility="Auto" Margin="0,0,0,6">
+                                    <StackPanel x:Name="WhitelistItemsHost" />
+                                </ScrollViewer>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="CustomProcTextBox" Grid.Column="0"
+                                             Background="#23232C" Foreground="#F2F2F5" BorderBrush="#3D3D4D"
+                                             CaretBrush="#F7A8BE" Padding="6,3" FontSize="12"
+                                             VerticalContentAlignment="Center"
+                                             ToolTip="输入进程名（如 cloudmusic）" />
+                                    <Button Grid.Column="1" Content="添加" Padding="8,3" FontSize="11.5" Margin="6,0,0,0" Click="OnAddWhitelistProcClick" />
+                                    <Button Grid.Column="2" Content="刷新" Padding="8,3" FontSize="11.5" Margin="5,0,0,0" Click="OnRefreshAudioAppsClick" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <CheckBox x:Name="ThirstyEventCheck" Content="定时触发“想喝酒了”状态" Click="OnOptionToggled" />
+                        <CheckBox x:Name="AlwaysHappyDrinkCheck" Content="喝酒时总是开心" Click="OnOptionToggled" />
+                        <CheckBox x:Name="RandomTurnCheck" Content="巡逻时偶尔随机调头反向爬行" Click="OnOptionToggled" />
+                        <CheckBox x:Name="ShakeDropCheck" Content="猛晃窗口把她晃晕掉下来" Click="OnOptionToggled" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Section 3: System & Anti-Distraction -->
+                <TextBlock Text="系统与防打扰" Style="{StaticResource SectionTitleStyle}" />
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <CheckBox x:Name="ClickThroughCheck" Content="完全鼠标穿透模式" Click="OnOptionToggled" />
+                        <CheckBox x:Name="HideFullscreenCheck" Content="全屏游戏 / 全屏视频时自动隐藏" Click="OnOptionToggled" />
+
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <CheckBox x:Name="LiveCaptureCheck" Content="直播模式" Click="OnOptionToggled" VerticalAlignment="Center" />
+                            <Border Width="16" Height="16" CornerRadius="8" Background="#32323E" BorderBrush="#525266" BorderThickness="1"
+                                    Margin="6,0,0,0" VerticalAlignment="Center" Cursor="Help"
+                                    ToolTipService.InitialShowDelay="120" ToolTipService.ShowDuration="25000">
+                                <Border.ToolTip>
+                                    <ToolTip>
+                                        <TextBlock TextWrapping="Wrap" LineHeight="18">
+                                            <Run Text="直播模式使用说明" FontWeight="SemiBold" Foreground="#F7A8BE" /><LineBreak />
+                                            <Run Text="开启后会弹出独立的透明镜像窗口「pukeygoddess-pet Live」（关闭即销毁，普通模式零开销）。" /><LineBreak /><LineBreak />
+                                            <Run Text="1. 在 OBS / 直播姬中添加「窗口采集」，选中 pukeygoddess-pet Live。" /><LineBreak />
+                                            <Run Text="2. 采集方式选择 Windows 10/11 (WGC)，并勾选「允许透明度」即可保留原生透明通道。" /><LineBreak />
+                                            <Run Text="3. 鼠标移到透明窗上会显示粉色边框方便拖动位置，移开自动隐藏。" /><LineBreak /><LineBreak />
+                                            <Run Text="提示：采集窗可垫在底层或移到副屏，请勿最小化（最小化后系统会停止刷新画面）。" Foreground="#B8B8C6" />
+                                        </TextBlock>
+                                    </ToolTip>
+                                </Border.ToolTip>
+                                <TextBlock Text="?" FontSize="11" FontWeight="SemiBold" Foreground="#F7A8BE"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0" />
+                            </Border>
+                        </StackPanel>
+
+                        <CheckBox x:Name="StartupCheck" Content="随 Windows 开机自动启动" Click="OnOptionToggled" />
+                    </StackPanel>
+                </Border>
+
+                <DockPanel LastChildFill="False">
+                    <Button Content="恢复默认" DockPanel.Dock="Left" Click="OnResetClick" />
+                    <Button Content="完成" DockPanel.Dock="Right" Background="#D96B8C" BorderBrush="#F08AA9" Click="OnCloseClick" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</Window>

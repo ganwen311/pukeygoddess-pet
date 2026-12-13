@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <AssemblyName>pukeygoddess-pet</AssemblyName>
+    <RootNamespace>FxePet</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\frame_0.png" />
+    <Resource Include="Assets\frame_1.png" />
+    <Resource Include="Assets\frame_2.png" />
+    <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\Clips\*.png" />
+    <Resource Include="Assets\Clips\clips.json" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,16 @@
+<Window x:Class="FxePet.UI.PetWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:FxePet.UI"
+        Title="pukeygoddess-pet"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        Width="220"
+        Height="220">
+    <ui:PetCanvas x:Name="CanvasHost" />
+</Window>

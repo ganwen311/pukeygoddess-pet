@@ -1,0 +1,9 @@
+﻿bin/
+obj/
+dist-win/
+dist/
+src.zip
+*.log
+verify_*.png
+fxepet_debug.log
+.DS_Store
